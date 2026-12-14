@@ -20,5 +20,6 @@ cask "warp"
 cask "bartender"
 cask "istat-menus"
 cask "rectangle"
+cask "hapigo"
 
 # Apps
