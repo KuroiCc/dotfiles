@@ -1,9 +1,15 @@
 #!/bin/bash
+#
+# Run `brew bundle` against Brewfile.core + Brewfile.local merged into a
+# temporary file, so nothing is left in the repo if the run is interrupted
+# and brew bundle's exit status is passed through.
 
 if [[ "$*" == *"--file"* ]]; then
-    brew bundle "$@"
-else
-    cat $DOTFILES/Brewfile.core $DOTFILES/Brewfile.local >Brewfile 2>/dev/null
-    brew bundle --file Brewfile "$@"
-    rm Brewfile
+    exec brew bundle "$@"
 fi
+
+brewfile="$(mktemp -t Brewfile)"
+trap 'rm -f "$brewfile"' EXIT
+
+cat "$DOTFILES/Brewfile.core" "$DOTFILES/Brewfile.local" >"$brewfile" 2>/dev/null
+brew bundle --file "$brewfile" "$@"
